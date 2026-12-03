@@ -1,6 +1,6 @@
 {
   "name": "omnispindle",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Todos, lessons, and quests for AI agents. A FastMCP server (Auth0 device-flow login) plus a todo-workflow skill.",
   "author": { "name": "Dan Edens", "email": "danedens31@gmail.com" },
   "homepage": "https://github.com/MadnessEngineering/Omnispindle",

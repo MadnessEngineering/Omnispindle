@@ -32,7 +32,7 @@ It started as "let's do todos properly." It became the central nervous system fo
 /plugin install omnispindle@madness-interactive
 ```
 
-Installs the MCP server (via `uvx`, so [uv](https://docs.astral.sh/uv/) must be on your PATH) and a todo-workflow skill. First tool call opens Auth0 login in your browser.
+Installs the MCP server (via `uvx`, so [uv](https://docs.astral.sh/uv/) must be on your PATH) and a todo-workflow skill. See [Authentication](#authentication) for the one-time sign-in.
 
 ### pip
 
@@ -55,15 +55,14 @@ Add to `claude_desktop_config.json`:
       "command": "omnispindle-stdio",
       "env": {
         "OMNISPINDLE_MODE": "api",
-        "OMNISPINDLE_TOOL_LOADOUT": "basic",
-        "MCP_USER_EMAIL": "you@example.com"
+        "OMNISPINDLE_TOOL_LOADOUT": "basic"
       }
     }
   }
 }
 ```
 
-First tool call opens your browser for Auth0 login. Token saves locally. That's it.
+Sign in once with `omnispindle login`, or let the first tool call give you the link (see [Authentication](#authentication)).
 
 ### Development
 
@@ -180,7 +179,14 @@ Set via `OMNISPINDLE_MODE`:
 
 ## Authentication
 
-**Zero-config device flow**: On first tool call, a browser window opens for Auth0 login. Token is saved locally. All subsequent calls are authenticated without any configuration.
+**One-time sign-in (Auth0 device flow)**: the first tool call without a token fails with a sign-in link and a short code, and tries to open the link in your browser. Approve it, then run the tool again. Or sign in from a terminal first:
+
+```bash
+uvx omnispindle login    # or: omnispindle login
+uvx omnispindle logout   # forget the cached sign-in
+```
+
+The token is cached in `~/.omnispindle/token.json` (mode 600) and refreshed automatically, so this happens once per machine.
 
 **Manual token setup** (optional):
 ```bash
@@ -188,8 +194,8 @@ python -m src.Omnispindle.token_exchange
 ```
 
 **Environment variables**:
-- `MADNESS_AUTH_TOKEN` or `AUTH0_TOKEN` — JWT from Auth0 device flow
-- `MCP_USER_EMAIL` — required for per-user data isolation
+- `AUTH0_TOKEN` — use this JWT instead of the cached sign-in
+- `MCP_USER_EMAIL` / `MCP_USER_ID` / `MCP_API_KEY` — identity for local/hybrid setups; setting any of them skips the sign-in
 - `MADNESS_API_URL` — override API base (default: `https://madnessinteractive.cc/api`)
 
 All data is scoped per user at the database level. Your todos stay yours.

@@ -36,12 +36,29 @@ def main():
     # Stdio command: what MCP registries launch (`uvx omnispindle stdio`)
     subparsers.add_parser("stdio", help="Run the MCP stdio server (same as omnispindle-stdio)")
 
+    # Device-flow sign-in for the stdio server; the token is cached in ~/.omnispindle
+    subparsers.add_parser("login", help="Sign in (Auth0 device flow) and cache the token")
+    subparsers.add_parser("logout", help="Forget the cached sign-in")
+
     # Parse arguments
     args = parser.parse_args()
 
     if args.command == "stdio":
         from .stdio_server import run as run_stdio
         run_stdio()
+        return
+
+    if args.command in ("login", "logout"):
+        from . import device_auth
+        if args.command == "logout":
+            device_auth.clear_token()
+            print(f"Signed out ({device_auth.token_file()} removed)")
+            return
+        try:
+            device_auth.login_blocking()
+        except (RuntimeError, KeyboardInterrupt) as e:
+            print(f"❌ {e or 'Cancelled'}")
+            sys.exit(1)
         return
 
     if args.command == "auth":

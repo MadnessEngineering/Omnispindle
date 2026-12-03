@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "omnispindle"
-version = "1.0.1"
+version = "1.0.2"
 description = "API-first MCP Todo Server for AI agents with Auth0 integration"
 readme = "README.md"
 requires-python = ">=3.11"

@@ -22,7 +22,8 @@ from pydantic import Field
 from jose import jwt
 from jose.exceptions import JWTError
 
-from .auth_flow import ensure_authenticated, run_async_in_thread
+from .auth_flow import run_async_in_thread
+from . import device_auth
 from .auth_utils import verify_auth0_token, get_jwks, AUTH_CONFIG
 from fastmcp import FastMCP
 from .context import Context
@@ -51,7 +52,7 @@ async def verify_auth0_token(token: str) -> Optional[Dict[str, Any]]:
     """Verifies an Auth0 token and returns the payload."""
     try:
         unverified_header = jwt.get_unverified_header(token)
-        jwks = get_jwks()
+        jwks = await get_jwks()
         rsa_key = {}
         for key in jwks["keys"]:
             if key["kid"] == unverified_header["kid"]:
@@ -89,27 +90,13 @@ def _create_context() -> Context:
     """Create a context object with REQUIRED environment-based user information."""
     # Priority 1: Auth0 Token
     auth0_token = os.getenv("AUTH0_TOKEN")
+    from_device_login = False
 
-    # If no token, trigger browser-based authentication
-    if not auth0_token:
-        logger.info("No AUTH0_TOKEN found, initiating browser-based authentication...")
-        try:
-            # Use run_async_in_thread to handle the async ensure_authenticated call
-            def sync_ensure_auth():
-                import asyncio
-                try:
-                    loop = asyncio.get_running_loop()
-                except RuntimeError:
-                    loop = asyncio.new_event_loop()
-                    asyncio.set_event_loop(loop)
-                return loop.run_until_complete(ensure_authenticated())
-
-            auth0_token = sync_ensure_auth()
-            logger.info("✅ Browser authentication successful!")
-        except Exception as e:
-            logger.error(f"Authentication failed: {e}")
-            # Fall back to other methods
-            pass
+    # No token and no other identity configured: device-flow login. Raises LoginRequired
+    # (a sign-in link) until the user approves; the tool call after that gets the token.
+    if not auth0_token and not any(os.getenv(v) for v in ("MCP_API_KEY", "MCP_USER_EMAIL", "MCP_USER_ID")):
+        auth0_token = device_auth.get_token_or_prompt()
+        from_device_login = True
 
     if auth0_token:
         # Performance optimization: Cache auth results to avoid thread blocking on every call
@@ -153,6 +140,10 @@ def _create_context() -> Context:
             return Context(user=user_payload)
         else:
             logger.error("Auth0 token verification failed. Falling back.")
+            if from_device_login:
+                # A cached login that no longer verifies (revoked, key rotated): start over
+                device_auth.clear_token()
+                device_auth.get_token_or_prompt()
 
     # Check for API key first, then fall back to email/user_id
     api_key = os.getenv("MCP_API_KEY")
@@ -206,12 +197,12 @@ def _create_context() -> Context:
 
     if not user_email and not user_id:
         logger.error("❌ Authentication required for STDIO MCP server")
-        logger.error("💡 Setup authentication with: python -m src.Omnispindle auth --setup")
+        logger.error("💡 Sign in with: omnispindle login")
         logger.error("🔑 Or manually set: MCP_USER_EMAIL, MCP_USER_ID, or MCP_API_KEY environment variables")
         logger.error("🔑 Alternatively, provide an AUTH0_TOKEN for secure authentication.")
         raise ValueError(
             "Authentication required: MCP_USER_EMAIL, MCP_USER_ID, or MCP_API_KEY must be set. "
-            "Run 'python -m src.Omnispindle auth --setup' to configure authentication."
+            "Or run `omnispindle login` to sign in."
         )
 
     user = {
