@@ -190,3 +190,28 @@ def test_post_turns_transport_errors_into_auth_network_error(monkeypatch):
     monkeypatch.setattr(httpx, "post", boom)
     with pytest.raises(AuthNetworkError, match="Can't reach Auth0"):
         device_auth._post("/oauth/token", {})
+
+
+def test_existing_token_never_starts_a_login(auth0):
+    # The relay peeks with this at startup and on tools/list; a browser must not pop then
+    assert device_auth.existing_token() is None
+    assert auth0.device_codes == 0
+    assert not device_auth._pending_file().exists()
+
+
+def test_existing_token_picks_up_an_approved_login(auth0):
+    with pytest.raises(LoginRequired):
+        device_auth.get_token_or_prompt()
+    auth0.token_replies.append((200, {"access_token": "at-1", "refresh_token": "rt-1", "expires_in": 3600}))
+    assert device_auth.existing_token() == "at-1"
+
+
+def test_existing_token_is_none_when_auth0_is_unreachable(auth0, monkeypatch):
+    device_auth._save_token({"access_token": "old", "refresh_token": "rt-1", "expires_in": 0})
+
+    def down(path, data):
+        raise AuthNetworkError("Can't reach Auth0 (timed out)")
+
+    monkeypatch.setattr(device_auth, "_post", down)
+    assert device_auth.existing_token() is None
+    assert device_auth.token_file().exists()  # kept for when the network is back

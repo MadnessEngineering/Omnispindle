@@ -22,12 +22,12 @@
       "environmentVariables": [
         {
           "name": "OMNISPINDLE_MODE",
-          "description": "api (hosted, Auth0 login), hybrid (API with local MongoDB fallback), or local (MongoDB only)",
+          "description": "api (hosted at madnessinteractive.cc, Auth0 sign-in) or local (self-hosted, your own MongoDB at MONGODB_URI)",
           "default": "api"
         },
         {
           "name": "OMNISPINDLE_TOOL_LOADOUT",
-          "description": "Which tools to expose: basic, full, minimal, lessons, admin, agent_preflight, refine",
+          "description": "local mode only (the hosted service picks tools per account): basic, full, minimal, lessons, admin, agent_preflight, refine",
           "default": "basic"
         }
       ]

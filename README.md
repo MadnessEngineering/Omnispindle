@@ -52,17 +52,13 @@ Add to `claude_desktop_config.json`:
 {
   "mcpServers": {
     "omnispindle": {
-      "command": "omnispindle-stdio",
-      "env": {
-        "OMNISPINDLE_MODE": "api",
-        "OMNISPINDLE_TOOL_LOADOUT": "basic"
-      }
+      "command": "omnispindle-stdio"
     }
   }
 }
 ```
 
-Sign in once with `omnispindle login`, or let the first tool call give you the link (see [Authentication](#authentication)).
+By default the stdio server is a relay to the hosted Omnispindle: your todos live in your account on madnessinteractive.cc and show up on the website. Sign in once with `omnispindle login`, or call the `sign_in` tool (see [Authentication](#authentication)). To run against your own MongoDB instead, see [Operation Modes](#operation-modes).
 
 ### Development
 
@@ -77,7 +73,7 @@ python -m src.Omnispindle.stdio_server
 
 ## Tools
 
-Full loadout is 38 tools across 7 categories. Control what's available — and your agent's token budget — with `OMNISPINDLE_TOOL_LOADOUT`.
+Full loadout is 38 tools across 7 categories. On the hosted service, which of them your client sees is decided server-side for your account; the stdio relay shows whatever the server lists. Self-hosted servers control it with `OMNISPINDLE_TOOL_LOADOUT`.
 
 ### Todo Management (9 tools)
 | Tool | What it does |
@@ -149,7 +145,7 @@ Full loadout is 38 tools across 7 categories. Control what's available — and y
 
 ## Tool Loadouts
 
-Set `OMNISPINDLE_TOOL_LOADOUT` to control what's registered:
+For self-hosted servers (`local` mode, or your own HTTP server), set `OMNISPINDLE_TOOL_LOADOUT` to control what's registered:
 
 | Loadout | Tools | Use case |
 |---------|-------|----------|
@@ -168,18 +164,17 @@ Set `OMNISPINDLE_TOOL_LOADOUT` to control what's registered:
 
 ## Operation Modes
 
-Set via `OMNISPINDLE_MODE`:
+The stdio server (`omnispindle-stdio`, the plugin, `uvx omnispindle stdio`) reads `OMNISPINDLE_MODE`:
 
-- **`api`** — HTTP calls to `madnessinteractive.cc/api`. No local database needed. Best for cloud-native or multi-user setups.
-- **`hybrid`** *(default)* — API-first with MongoDB fallback. Reliable when the network isn't.
-- **`local`** — Direct MongoDB connections only. Good for offline development.
-- **`auto`** — Benchmarks both and picks the faster one.
+- **`api`** *(default)* — **Hosted.** Relays every tool call to `https://mcp.madnessinteractive.cc/api/mcp/` with your sign-in. No database needed. Your data is private to your account and shows up on madnessinteractive.cc.
+- **`local`** — **Self-hosted.** Runs the tools in-process against your own MongoDB (`MONGODB_URI`). Not connected to madnessinteractive.cc: nothing you write here shows up on the website unless you also run your own Inventorium against the same database.
+- **`hybrid`** / **`auto`** — run as `local` in the stdio server.
 
 ---
 
 ## Authentication
 
-**One-time sign-in (Auth0 device flow)**: the first tool call without a token fails with a sign-in link and a short code, and tries to open the link in your browser. Approve it, then run the tool again. Or sign in from a terminal first:
+**One-time sign-in (Auth0 device flow)**: until you sign in, the hosted relay shows a single tool, `sign_in`. Calling it returns a sign-in link and a short code, and tries to open the link in your browser. Approve it, call `sign_in` again, and the full tool list loads (if your client doesn't refresh it, reconnect the server, e.g. `/mcp` in Claude Code). Or sign in from a terminal first:
 
 ```bash
 uvx omnispindle login    # or: omnispindle login
@@ -195,7 +190,9 @@ python -m src.Omnispindle.token_exchange
 
 **Environment variables**:
 - `AUTH0_TOKEN` — use this JWT instead of the cached sign-in
-- `MCP_USER_EMAIL` / `MCP_USER_ID` / `MCP_API_KEY` — identity for local/hybrid setups; setting any of them skips the sign-in
+- `MCP_API_KEY` — an `omni_` API key from madnessinteractive.cc; in `api` mode it is sent instead of the cached sign-in
+- `MCP_USER_EMAIL` / `MCP_USER_ID` — identity for `local` mode
+- `OMNISPINDLE_REMOTE_URL` — the hosted endpoint the relay talks to (default: `https://mcp.madnessinteractive.cc/api/mcp/`)
 - `MADNESS_API_URL` — override API base (default: `https://madnessinteractive.cc/api`)
 
 All data is scoped per user at the database level. Your todos stay yours.
@@ -206,8 +203,8 @@ All data is scoped per user at the database level. Your todos stay yours.
 
 ```bash
 # Operation mode
-OMNISPINDLE_MODE=hybrid          # api | hybrid | local | auto
-OMNISPINDLE_TOOL_LOADOUT=basic   # see loadouts table above
+OMNISPINDLE_MODE=api             # api (hosted, default) | local (your own MongoDB)
+OMNISPINDLE_TOOL_LOADOUT=basic   # self-hosted only; see loadouts table above
 OMNISPINDLE_FALLBACK_ENABLED=true
 OMNISPINDLE_VALIDATE_PROJECT_NAMES=false  # optional: enable slower DB-backed project validation
 

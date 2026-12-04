@@ -2,10 +2,13 @@
   "mcpServers": {
     "omnispindle": {
       "command": "uvx",
-      "args": ["--from", "omnispindle>=1.0.2", "omnispindle-stdio"],
+      "args": [
+        "--from",
+        "omnispindle>=1.0.2",
+        "omnispindle-stdio"
+      ],
       "env": {
-        "OMNISPINDLE_MODE": "api",
-        "OMNISPINDLE_TOOL_LOADOUT": "basic"
+        "OMNISPINDLE_MODE": "api"
       }
     }
   }

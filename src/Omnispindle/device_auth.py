@@ -184,6 +184,15 @@ def _sign_in_message(pending: Dict[str, Any]) -> str:
     )
 
 
+def existing_token() -> Optional[str]:
+    """A usable token if there is one (cached, refreshed or just approved). Never starts a login."""
+    try:
+        return cached_access_token() or _poll_pending()
+    except AuthNetworkError as e:
+        logger.warning(str(e))
+        return None
+
+
 def get_token_or_prompt() -> str:
     """
     A usable access token, or LoginRequired carrying a sign-in link.

@@ -1003,7 +1003,21 @@ async def main():
 
 
 def run():
-    """Sync console-script entry point (omnispindle-stdio)."""
+    """
+    Sync console-script entry point (omnispindle-stdio).
+
+    OMNISPINDLE_MODE=api (the default) relays to the hosted service at madnessinteractive.cc.
+    local runs the tools in-process against your own MongoDB (MONGODB_URI), for self-hosting;
+    nothing written there reaches the website. hybrid and auto have no stdio meaning of their
+    own and run as local.
+    """
+    mode = os.getenv("OMNISPINDLE_MODE", "api").strip().lower()
+    if mode == "api":
+        from .stdio_relay import serve
+        asyncio.run(serve())
+        return
+    if mode != "local":
+        logger.warning(f"OMNISPINDLE_MODE={mode} runs as local in the stdio server (your own MongoDB)")
     asyncio.run(main())
 
 
