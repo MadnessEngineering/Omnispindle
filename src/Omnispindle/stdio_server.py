@@ -28,6 +28,7 @@ from fastmcp import FastMCP
 from .context import Context
 from . import tools
 from .documentation_manager import get_tool_doc, build_tool_docstring
+from .agent_conventions import CHOICES_PARAM
 
 # Configure logging to stderr so it doesn't interfere with stdio protocol
 logging.basicConfig(
@@ -446,7 +447,7 @@ class OmniSpindleStdioServer:
                                 notes: Annotated[str, Field(description="User-facing notes/context (optional)")] = "",
                                 ticket: Annotated[str, Field(description="External ticket reference (optional)")] = "",
                                 metadata: Annotated[Optional[Dict[str, Any]], Field(description="{key: value} pairs. Always include 'files': ['path/to/main/file'] so SwarmDesk can link this todo to its source node in the 3D view.")] = None,
-                                choices: Annotated[Optional[List[Dict[str, Any]]], Field(description="Questions you cannot decide alone: [{id, q, options:[{id,label,detail}], recommended, answer}]. A human answers them in Inventorium. Always set 'recommended'; at most two per todo.")] = None
+                                choices: Annotated[Optional[List[Dict[str, Any]]], Field(description=CHOICES_PARAM)] = None
                             ) -> str:
                                 """Create task. Returns ID and project stats. Always include metadata={'files': ['path/to/relevant/file']} — SwarmDesk uses this to resolve which 3D node the todo belongs to."""
                                 ctx = _create_context()

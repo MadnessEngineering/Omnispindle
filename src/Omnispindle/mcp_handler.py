@@ -13,6 +13,7 @@ from starlette.responses import JSONResponse
 from .tool_loadouts import get_loadout, filter_by_tier, get_loadout_names
 from .tool_metadata import is_pro_tool
 from .documentation_manager import DocumentationLevel, DocumentationManager, get_tool_doc
+from .agent_conventions import CHOICES_PARAM
 
 logger = logging.getLogger(__name__)
 
@@ -173,6 +174,7 @@ TOOL_SCHEMAS = {
                 "notes": {"type": "string", "description": "User-facing notes/context (optional)"},
                 "ticket": {"type": "string", "description": "External ticket reference (optional)"},
                 "metadata": {"type": "object", "description": "{key: value} pairs"},
+                "choices": {"type": "array", "items": {"type": "object"}, "description": CHOICES_PARAM},
                 "scope": {"type": "string", "description": "Where to create it: personal (default) | shared | team:<slug>. Team writes are membership-gated (viewer role refused). Per-todo sharing — you choose which todos land in a team."}
             },
             "required": ["description", "project"]
@@ -203,7 +205,7 @@ TOOL_SCHEMAS = {
             "type": "object",
             "properties": {
                 "todo_id": {"type": "string", "description": "Todo UUID"},
-                "updates": {"type": "object", "description": "{field: new_value} — metadata is MERGED not replaced"},
+                "updates": {"type": "object", "description": "{field: new_value} — metadata is MERGED not replaced; choices is REPLACED whole (get_todo first, send the full array)"},
                 "scope": {"type": "string", "description": "Pass 'team:<slug>' (or 'shared') to update a todo in that scope — required to reach a team todo (a bare UUID never crosses into a team). Membership-gated; viewer refused. Read the todo's _scope tag to know which to pass."}
             },
             "required": ["todo_id", "updates"]

@@ -87,6 +87,31 @@ def _open_question_count(doc: dict) -> int:
     return sum(1 for c in choices if isinstance(c, dict) and not c.get("answer"))
 
 
+_LAST_REVIEW_TEXT = 200
+
+
+def _last_review(doc: dict) -> Optional[dict]:
+    """The newest review note on a todo, clipped, or None.
+
+    Inventorium's review card appends {verdict, status, text, by, at} to
+    metadata.review_notes when a person approves, sends back or returns a todo
+    (agent_conventions.REVIEW_NOTES_GUIDE). A brief row drops that metadata, so
+    the one fact that changes what an agent does next, why it came back,
+    rides along on its own.
+    """
+    md = doc.get("metadata")
+    notes = md.get("review_notes") if isinstance(md, dict) else None
+    if not isinstance(notes, list):
+        return None
+    for note in reversed(notes):
+        if isinstance(note, dict) and isinstance(note.get("text"), str) and note["text"].strip():
+            text = " ".join(note["text"].split())
+            if len(text) > _LAST_REVIEW_TEXT:
+                text = text[: _LAST_REVIEW_TEXT - 1] + "…"
+            return {"verdict": note.get("verdict") or "", "text": text, "at": note.get("at") or ""}
+    return None
+
+
 def compact_todo(doc: dict, brief: bool = False, iso_dates: bool = False) -> dict:
     """
     Reduce todo doc to MCP-friendly shape. Always: drop _id, drop per-doc source,
@@ -108,6 +133,7 @@ def compact_todo(doc: dict, brief: bool = False, iso_dates: bool = False) -> dic
     out = {k: v for k, v in doc.items() if k not in ("_id", "source", "embedding", "embedding_updated_at")}
 
     md = out.get("metadata")
+    last_review = _last_review(out) if brief else None
     if isinstance(md, dict):
         md = {k: v for k, v in md.items() if k not in _AI_NOISE_METADATA_KEYS}
         # Dedupe metadata.tags if it duplicates top-level tags
@@ -133,6 +159,8 @@ def compact_todo(doc: dict, brief: bool = False, iso_dates: bool = False) -> dic
             out.pop("choices", None)
             if open_count:
                 out["open_questions"] = open_count
+        if last_review:
+            out["last_review"] = last_review
 
     # Empty fields carry no information but cost tokens on every item (ticket: "",
     # notes: "", tags: []). Applied last so brief/metadata handling runs first.
@@ -438,6 +466,9 @@ def apply_todo_list_diet(items: list) -> tuple:
         open_count = _open_question_count(item)
         if open_count:
             slim["open_questions"] = open_count
+        last_review = _last_review(item)
+        if last_review:
+            slim["last_review"] = last_review
         md = item.get("metadata")
         if isinstance(md, dict):
             kept = {k: md[k] for k in _LIST_METADATA_KEEP if md.get(k)}

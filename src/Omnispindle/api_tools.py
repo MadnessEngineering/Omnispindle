@@ -89,6 +89,11 @@ def _convert_api_todo_to_mcp_format(api_todo: dict) -> dict:
     if api_todo.get("completion_comment"):
         mcp_todo["metadata"]["completion_comment"] = api_todo["completion_comment"]
 
+    # Open questions are a top-level field (agent_conventions.CHOICES_GUIDE); without
+    # this an API-mode agent never saw a question a person had answered.
+    if isinstance(api_todo.get("choices"), list) and api_todo["choices"]:
+        mcp_todo["choices"] = api_todo["choices"]
+
     # Carry the backend's scope tag through ('personal'|'shared'|'team:<slug>') so
     # an 'all' query still tells the caller which scope each row came from.
     if api_todo.get("_scope"):

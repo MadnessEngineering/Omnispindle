@@ -9,6 +9,10 @@ import os
 from typing import Dict, Any, Optional
 from enum import Enum
 
+from .agent_conventions import (
+    CHOICES_GUIDE, CHOICES_LINE, REVIEW_NOTES_GUIDE, REVIEW_NOTES_LINE,
+)
+
 
 class DocumentationLevel(str, Enum):
     """Documentation detail levels corresponding to tool loadouts."""
@@ -101,8 +105,8 @@ class DocumentationManager:
 TOOL_DOCUMENTATION = {
     "add_todo": {
         "minimal": "Create task",
-        "basic": "Create task. Returns ID and project stats.",
-        "admin": "Create task with metadata (files[], tags[], phase, complexity, acceptance_criteria). Returns ID + counts.",
+        "basic": "Create task. Returns ID and project stats. " + CHOICES_LINE,
+        "admin": "Create task with metadata (files[], tags[], phase, complexity, acceptance_criteria). Returns ID + counts. " + CHOICES_LINE,
         "full": """Creates a task in the specified project with the given priority and target agent.
 
 Supports the standardized metadata schema with fields for:
@@ -113,7 +117,9 @@ Supports the standardized metadata schema with fields for:
 - Analysis: complexity (Low|Medium|High|Complex), confidence (1-5)
 
 Returns a compact representation with the created todo ID and current project statistics.
-Metadata is validated against the TodoMetadata schema for consistency."""
+Metadata is validated against the TodoMetadata schema for consistency.
+
+""" + CHOICES_GUIDE
     },
     
     "query_todos": {
@@ -135,13 +141,15 @@ All queries are user-scoped for data isolation.
 brief=None (default) auto-sizes: once a multi-item set carries more than ~4000
 chars of notes + prose metadata, items collapse to id/description/project/
 status/priority/tags plus metadata.tags and metadata.files. Pass brief=false for
-the full payload, brief=true to force slim. Response carries diet: 'full'|'brief'."""
+the full payload, brief=true to force slim. Response carries diet: 'full'|'brief'.
+A brief row still says when a person is involved: open_questions: N (unanswered
+choices) and last_review: {verdict, text, at} (the newest review note)."""
     },
     
     "update_todo": {
         "minimal": "Update todo",
-        "basic": "Update todo. Fields: description, priority, status, metadata.",
-        "admin": "Update todo (all fields + metadata). Validates schema, logs changes.",
+        "basic": "Update todo. Fields: description, priority, status, metadata, choices (replaced whole: send the full array).",
+        "admin": "Update todo (all fields + metadata). Validates schema, logs changes. choices is replaced whole: get_todo first, send the full array.",
         "full": """Update a todo with the provided changes.
 
 Supports updating any field:
@@ -150,20 +158,22 @@ Supports updating any field:
 - Completion fields: completed_by, completion_comment
 
 Metadata updates are validated against the schema. All changes are logged
-for audit purposes. The updated_at timestamp is automatically set."""
+for audit purposes. The updated_at timestamp is automatically set.
+
+""" + CHOICES_GUIDE
     },
     
     "get_todo": {
         "minimal": "Get todo by ID",
-        "basic": "Get todo by ID",
-        "admin": "Get todo by ID. Returns full object with metadata.",
-        "full": "Get a specific todo by ID. Returns the complete todo object including all metadata fields, completion tracking, and audit information."
+        "basic": "Get todo by ID. " + CHOICES_LINE + " " + REVIEW_NOTES_LINE,
+        "admin": "Get todo by ID. Returns full object with metadata. " + CHOICES_LINE + " " + REVIEW_NOTES_LINE,
+        "full": "Get a specific todo by ID. Returns the complete todo object including all metadata fields, completion tracking, and audit information.\n\n" + CHOICES_GUIDE + "\n\n" + REVIEW_NOTES_GUIDE
     },
     
     "complete_todo": {
         "minimal": "Stage todo for review",
-        "basic": "Mark done → status=review. Pass comment= with what was accomplished.",
-        "admin": "Sets status=review. Calculates duration, logs event, stores comment in metadata.",
+        "basic": "Mark done → status=review. Pass comment= with what was accomplished. A reviewer may send it back: " + REVIEW_NOTES_LINE,
+        "admin": "Sets status=review. Calculates duration, logs event, stores comment in metadata. A reviewer may send it back: " + REVIEW_NOTES_LINE,
         "full": """Mark a todo as done (stages it for review) with optional completion comment.
 
 Automatically:
@@ -174,7 +184,9 @@ Automatically:
 - Stores completion comment in metadata if provided
 - Logs completion event for audit trail
 
-Always pass comment= — it's the only place to record what was actually accomplished."""
+Always pass comment= — it's the only place to record what was actually accomplished.
+
+""" + REVIEW_NOTES_GUIDE
     },
     
     "list_todos_by_status": {
