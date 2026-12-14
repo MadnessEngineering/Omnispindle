@@ -86,3 +86,4 @@ Thumbs.db
 /.claude/data
 uv.lock
 /.claude/worktrees
+/src/Omnispindle/.claude_temp
