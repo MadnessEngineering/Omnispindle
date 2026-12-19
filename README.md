@@ -68,7 +68,7 @@ First tool call opens your browser for Auth0 login. Token saves locally. That's 
 ### Development
 
 ```bash
-git clone https://github.com/DanEdens/Omnispindle.git
+git clone https://github.com/MadnessEngineering/Omnispindle.git
 cd Omnispindle
 pip install -r requirements.txt
 python -m src.Omnispindle.stdio_server
@@ -226,7 +226,7 @@ Omnispindle is the AI interface layer. The rest of the workshop:
 
 **[Inventorium](https://madnessinteractive.cc)** — React web dashboard and SwarmDesk 3D spatial workspace. Humans use this. It reads todos and sessions via the REST API directly — not MCP, which is strictly for AI agents. If you're clicking buttons, you're in Inventorium. If you're an agent, you're calling MCP tools.
 
-**[cartogomancy](https://github.com/DanEdens/cartogomancy)** — JS/TS codebase analysis tool (`npm install -g @madnessengineering/cartogomancy`). Point it at any JavaScript or TypeScript project; get back a rich JSON map of structure, complexity, git blame, and cross-references. Feed that map to SwarmDesk and your codebase becomes a 3D city you can walk through.
+**[cartogomancy](https://github.com/MadnessEngineering/cartogomancy)** — JS/TS codebase analysis tool (`npm install -g @madnessengineering/cartogomancy`). Point it at any JavaScript or TypeScript project; get back a rich JSON map of structure, complexity, git blame, and cross-references. Feed that map to SwarmDesk and your codebase becomes a 3D city you can walk through.
 
 **SwarmDesk** — The 3D spatial visualization layer inside Inventorium. Todos, sessions, and cartogomancy code maps rendered as explorable architecture. Your project as a place, not a list.
 

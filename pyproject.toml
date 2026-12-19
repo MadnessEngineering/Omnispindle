@@ -76,10 +76,10 @@ ai = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/DanEdens/Omnispindle"
-Repository = "https://github.com/DanEdens/Omnispindle.git"
-Issues = "https://github.com/DanEdens/Omnispindle/issues"
-Documentation = "https://github.com/DanEdens/Omnispindle/blob/main/README.md"
+Homepage = "https://github.com/MadnessEngineering/Omnispindle"
+Repository = "https://github.com/MadnessEngineering/Omnispindle.git"
+Issues = "https://github.com/MadnessEngineering/Omnispindle/issues"
+Documentation = "https://github.com/MadnessEngineering/Omnispindle/blob/main/README.md"
 
 [project.scripts]
 omnispindle = "Omnispindle.__main__:main"
