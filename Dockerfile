@@ -79,7 +79,7 @@ CMD ["python", "-m", "src.Omnispindle"]
 LABEL maintainer="Danedens31@gmail.com"
 LABEL description="Omnispindle - MCP Todo Server implementation"
 LABEL version="0.0.9"
-LABEL org.opencontainers.image.source="https://github.com/DanEdens/Omnispindle"
+LABEL org.opencontainers.image.source="https://github.com/MadnessEngineering/Omnispindle"
 LABEL org.opencontainers.image.licenses="MIT"
 LABEL org.opencontainers.image.vendor="Dan Edens"
 LABEL org.opencontainers.image.title="Omnispindle MCP Todo Server"

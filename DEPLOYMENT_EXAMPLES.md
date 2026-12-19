@@ -57,7 +57,7 @@ pip install omnispindle
 
 ```bash
 # Clone repository
-git clone https://github.com/DanEdens/Omnispindle.git
+git clone https://github.com/MadnessEngineering/Omnispindle.git
 cd Omnispindle
 
 # Install dependencies
